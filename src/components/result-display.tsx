@@ -1,0 +1,91 @@
+'use client';
+
+import type { ClassifyEwasteItemOutput } from '@/ai/flows/classify-ewaste-item';
+import type { DetectHazardousMaterialsOutput } from '@/ai/flows/detect-hazardous-materials';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  AlertTriangle,
+  Battery,
+  CircuitBoard,
+  Cable,
+  Home,
+  Info,
+  Laptop,
+  Recycle,
+  Smartphone,
+  Trash2,
+  HelpCircle,
+} from 'lucide-react';
+
+type ResultDisplayProps = {
+  classification: ClassifyEwasteItemOutput;
+  hazards: DetectHazardousMaterialsOutput;
+};
+
+const itemTypeIcons: { [key: string]: React.ElementType } = {
+  'mobile phone': Smartphone,
+  'battery': Battery,
+  'pcb': CircuitBoard,
+  'cables': Cable,
+  'home appliance': Home,
+  'laptop': Laptop,
+  'default': HelpCircle
+};
+
+function getItemIcon(itemType: string) {
+  const lowerCaseType = itemType.toLowerCase();
+  for (const key in itemTypeIcons) {
+    if (lowerCaseType.includes(key)) {
+      return itemTypeIcons[key];
+    }
+  }
+  return itemTypeIcons.default;
+}
+
+export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
+  const Icon = getItemIcon(classification.itemType);
+
+  return (
+    <div className="space-y-6 animate-in fade-in-50">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-3">
+            <Icon className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold font-headline">{classification.itemType}</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            {classification.recyclable ? (
+              <Badge variant="default" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                <Recycle className="mr-2 h-4 w-4" />
+                Recyclable
+              </Badge>
+            ) : (
+              <Badge variant="destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                Not Recyclable
+              </Badge>
+            )}
+          </div>
+          <div>
+            <h3 className="font-semibold mb-2 flex items-center gap-2"><Info className="h-4 w-4 text-primary" />Disposal Instructions</h3>
+            <p className="text-sm text-muted-foreground">{classification.disposalInstructions}</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {hazards.hazardousMaterialsDetected && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Hazardous Material Warning</AlertTitle>
+          <AlertDescription>
+            {hazards.hazardousMaterialsDescription}
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
+}
