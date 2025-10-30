@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { MapPin } from 'lucide-react';
 import { collectionPoints } from '@/lib/data';
 import { Loader2 } from 'lucide-react';
+import { ChatBot } from '@/components/chat-bot';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
@@ -34,8 +35,9 @@ export default function Home() {
       <Header />
       <main className="flex-1 container mx-auto p-4 md:p-6 lg:p-8">
         <div className="grid gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 space-y-8">
              <EwasteForm />
+             <ChatBot />
           </div>
           <div className="lg:col-span-2">
             <Card className="h-full">
