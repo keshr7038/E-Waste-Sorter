@@ -20,8 +20,9 @@ const ClassifyEwasteItemInputSchema = z.object({
 export type ClassifyEwasteItemInput = z.infer<typeof ClassifyEwasteItemInputSchema>;
 
 const ClassifyEwasteItemOutputSchema = z.object({
-  itemType: z.string().describe('The type of e-waste item.'),
-  recyclable: z.boolean().describe('Whether the item is recyclable.'),
+  isEwaste: z.boolean().describe('Whether the item is considered e-waste.'),
+  itemType: z.string().describe('The type of e-waste item, or "Not E-Waste" if it is not e-waste.'),
+  recyclable: z.boolean().describe('Whether the item is recyclable. Default to false if not e-waste.'),
   disposalInstructions: z.string().describe('Instructions for proper disposal.'),
 });
 export type ClassifyEwasteItemOutput = z.infer<typeof ClassifyEwasteItemOutputSchema>;
@@ -36,13 +37,21 @@ const classifyEwasteItemPrompt = ai.definePrompt({
   output: {schema: ClassifyEwasteItemOutputSchema},
   prompt: `You are an expert in e-waste recycling and disposal.
 
-  Analyze the image of the e-waste item and provide the following information:
+  First, analyze the image to determine if the item is e-waste.
 
-  - itemType: Identify the type of e-waste item in the image (e.g., mobile phone, battery, PCB, cables, home appliance).
-  - recyclable: Determine whether the item is recyclable (Yes/No).
-  - disposalInstructions: Provide clear and concise instructions on how to properly dispose of the item, including any safety precautions.
+  - If the item IS NOT e-waste:
+    - Set 'isEwaste' to false.
+    - Set 'itemType' to "Not E-Waste".
+    - Set 'recyclable' to false.
+    - Set 'disposalInstructions' to "This item does not appear to be electronic waste. Please dispose of it according to your local regulations for general waste or recycling."
 
-  Here is the image of the e-waste item:
+  - If the item IS e-waste:
+    - Set 'isEwaste' to true.
+    - Identify the 'itemType' (e.g., mobile phone, battery, PCB, cables, home appliance).
+    - Determine if it is 'recyclable' (true/false).
+    - Provide clear and concise 'disposalInstructions', including any safety precautions.
+
+  Here is the image of the item:
   {{media url=photoDataUri}}
   `,
 });

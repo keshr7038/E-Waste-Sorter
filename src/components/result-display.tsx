@@ -17,6 +17,7 @@ import {
   Smartphone,
   Trash2,
   HelpCircle,
+  XCircle,
 } from 'lucide-react';
 
 type ResultDisplayProps = {
@@ -35,6 +36,9 @@ const itemTypeIcons: { [key: string]: React.ElementType } = {
 };
 
 function getItemIcon(itemType: string) {
+  if (!itemType || itemType.toLowerCase() === 'not e-waste') {
+    return XCircle;
+  }
   const lowerCaseType = itemType.toLowerCase();
   for (const key in itemTypeIcons) {
     if (lowerCaseType.includes(key)) {
@@ -46,6 +50,24 @@ function getItemIcon(itemType: string) {
 
 export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
   const Icon = getItemIcon(classification.itemType);
+
+  if (!classification.isEwaste) {
+    return (
+        <div className="space-y-6 animate-in fade-in-50">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-3">
+              <Icon className="h-8 w-8 text-destructive" />
+              <span className="text-2xl font-bold font-headline">{classification.itemType}</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">{classification.disposalInstructions}</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in-50">
