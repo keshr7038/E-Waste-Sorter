@@ -34,10 +34,11 @@ export function ChatBot() {
 
     const userMessage: Message = { role: 'user', content: input };
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
 
     startTransition(async () => {
-      const result: ChatActionResult = await submitMessage(input);
+      const result: ChatActionResult = await submitMessage(currentInput);
 
       if ('error' in result) {
         toast({
