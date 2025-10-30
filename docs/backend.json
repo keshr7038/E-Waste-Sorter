@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "EwasteScan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EwasteScan",
+      "type": "object",
+      "description": "Represents a single e-waste item scan performed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EwasteScan entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User who performed the scan. (Relationship: User 1:N EwasteScan)"
+        },
+        "imageUri": {
+          "type": "string",
+          "description": "URI of the uploaded image of the e-waste item.",
+          "format": "uri"
+        },
+        "scanTimestamp": {
+          "type": "string",
+          "description": "Timestamp of when the scan was performed.",
+          "format": "date-time"
+        },
+        "aiClassification": {
+          "type": "string",
+          "description": "The AI's classification of the e-waste item."
+        },
+        "recyclable": {
+          "type": "boolean",
+          "description": "Indicates whether the scanned item is recyclable."
+        },
+        "disposalGuidance": {
+          "type": "string",
+          "description": "Guidance on how to properly dispose of the e-waste item."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the scan location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the scan location."
+        },
+        "hazardousMaterialsDetected": {
+          "type": "array",
+          "description": "List of hazardous materials that the AI detected.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "imageUri",
+        "scanTimestamp",
+        "aiClassification",
+        "recyclable",
+        "disposalGuidance",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "RecyclingCenter": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RecyclingCenter",
+      "type": "object",
+      "description": "Represents a recycling center or collection point.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RecyclingCenter entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the recycling center."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the recycling center's location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the recycling center's location."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the recycling center."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Contact phone number of the recycling center."
+        },
+        "operatingHours": {
+          "type": "string",
+          "description": "Operating hours of the recycling center."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "latitude",
+        "longitude",
+        "address",
+        "contactNumber",
+        "operatingHours"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "User's username."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time when the user registered.",
+          "format": "date-time"
+        },
+        "xpPoints": {
+          "type": "number",
+          "description": "The users current accumulated experience points."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. The userId parameter corresponds to the Firebase Auth UID. No denormalization required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/ewasteScans/{ewasteScanId}",
+        "definition": {
+          "entityName": "EwasteScan",
+          "schema": {
+            "$ref": "#/backend/entities/EwasteScan"
+          },
+          "description": "Stores EwasteScan data for each user. The userId parameter corresponds to the Firebase Auth UID. No denormalization required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user who performed the scan."
+            },
+            {
+              "name": "ewasteScanId",
+              "description": "Unique identifier for the EwasteScan document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/recyclingCenters/{recyclingCenterId}",
+        "definition": {
+          "entityName": "RecyclingCenter",
+          "schema": {
+            "$ref": "#/backend/entities/RecyclingCenter"
+          },
+          "description": "Stores data about recycling centers. Publicly accessible, so no denormalization required.",
+          "params": [
+            {
+              "name": "recyclingCenterId",
+              "description": "Unique identifier for the RecyclingCenter document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the E-Waste Sorter application's core features, including image capture, AI classification, disposal guidance, and nearest collection point display. The design prioritizes authorization independence and QAPs. User-generated data (EwasteScans) are stored under the `/users/{userId}/ewasteScans/{ewasteScanId}` path, ensuring clear ownership and simplified security rules based solely on the requesting user's `uid`. This avoids the need for complex `get()` calls in security rules, thus achieving Authorization Independence. The RecyclingCenter data is stored in a flat `/recyclingCenters` collection, as it is globally accessible and does not require user-specific authorization. This structural segregation simplifies security rules. No denormalization is required in this case as the RecyclingCenter data will be public. The QAP (Rules are not Filters) principle is supported by segregating data based on access requirements. The structure also allows for efficient querying of EwasteScans associated with a specific user."
+  }
+}
