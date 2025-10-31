@@ -25,6 +25,7 @@ const ClassifyEwasteItemOutputSchema = z.object({
   recyclable: z.boolean().describe('Whether the item is recyclable. Default to false if not e-waste.'),
   disposalInstructions: z.string().describe('Instructions for proper disposal.'),
   environmentalImpact: z.string().describe('A brief description of how this type of e-waste impacts the environment if not disposed of correctly.'),
+  materials: z.array(z.string()).describe('A list of key materials found in the item.'),
 });
 export type ClassifyEwasteItemOutput = z.infer<typeof ClassifyEwasteItemOutputSchema>;
 
@@ -46,11 +47,13 @@ const classifyEwasteItemPrompt = ai.definePrompt({
     - Set 'recyclable' to false.
     - Set 'disposalInstructions' to "This item does not appear to be electronic waste. Please dispose of it according to your local regulations for general waste or recycling."
     - Set 'environmentalImpact' to "N/A".
+    - Set 'materials' to an empty array.
 
   - If the item IS e-waste:
     - Set 'isEwaste' to true.
     - Identify the 'itemType' (e.g., mobile phone, battery, PCB, cables, home appliance).
     - Determine if it is 'recyclable' (true/false).
+    - Provide a list of key 'materials' found in the item (e.g., Plastic, Glass, Aluminum, Copper, Gold, Lithium).
     - Provide clear and concise 'disposalInstructions', including any safety precautions.
     - Provide a brief 'environmentalImpact' description explaining how this item can harm nature if not disposed of correctly (e.g., leaking heavy metals into soil and water).
 

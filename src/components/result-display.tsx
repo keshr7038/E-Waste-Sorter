@@ -19,6 +19,7 @@ import {
   Trash2,
   HelpCircle,
   XCircle,
+  FlaskConical,
 } from 'lucide-react';
 
 type ResultDisplayProps = {
@@ -97,6 +98,16 @@ export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
             <h3 className="font-semibold mb-2 flex items-center gap-2"><Info className="h-4 w-4 text-primary" />Disposal Instructions</h3>
             <p className="text-sm text-muted-foreground">{classification.disposalInstructions}</p>
           </div>
+           {classification.materials && classification.materials.length > 0 && (
+             <div>
+                <h3 className="font-semibold mb-2 flex items-center gap-2"><FlaskConical className="h-4 w-4 text-primary" />Key Materials</h3>
+                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                  {classification.materials.map((material, index) => (
+                    <li key={index}>{material}</li>
+                  ))}
+                </ul>
+            </div>
+          )}
           {classification.environmentalImpact && classification.environmentalImpact !== 'N/A' && (
              <div>
                 <h3 className="font-semibold mb-2 flex items-center gap-2"><Leaf className="h-4 w-4 text-primary" />Environmental Impact</h3>
