@@ -13,6 +13,7 @@ import {
   Home,
   Info,
   Laptop,
+  Leaf,
   Recycle,
   Smartphone,
   Trash2,
@@ -96,6 +97,12 @@ export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
             <h3 className="font-semibold mb-2 flex items-center gap-2"><Info className="h-4 w-4 text-primary" />Disposal Instructions</h3>
             <p className="text-sm text-muted-foreground">{classification.disposalInstructions}</p>
           </div>
+          {classification.environmentalImpact && classification.environmentalImpact !== 'N/A' && (
+             <div>
+                <h3 className="font-semibold mb-2 flex items-center gap-2"><Leaf className="h-4 w-4 text-primary" />Environmental Impact</h3>
+                <p className="text-sm text-muted-foreground">{classification.environmentalImpact}</p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
