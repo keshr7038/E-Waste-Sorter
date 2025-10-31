@@ -1,7 +1,6 @@
 'use client';
 
 import type { ClassifyEwasteItemOutput } from '@/ai/flows/classify-ewaste-item';
-import type { DetectHazardousMaterialsOutput } from '@/ai/flows/detect-hazardous-materials';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,7 +23,6 @@ import {
 
 type ResultDisplayProps = {
   classification: ClassifyEwasteItemOutput;
-  hazards: DetectHazardousMaterialsOutput;
 };
 
 const itemTypeIcons: { [key: string]: React.ElementType } = {
@@ -50,7 +48,7 @@ function getItemIcon(itemType: string) {
   return itemTypeIcons.default;
 }
 
-export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
+export function ResultDisplay({ classification }: ResultDisplayProps) {
   const Icon = getItemIcon(classification.itemType);
 
   if (!classification.isEwaste) {
@@ -119,12 +117,12 @@ export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
         </CardContent>
       </Card>
 
-      {hazards.hazardousMaterialsDetected && (
+      {classification.hazardousMaterials && classification.hazardousMaterials.length > 0 && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Hazardous Material Warning</AlertTitle>
           <AlertDescription>
-            {hazards.hazardousMaterialsDescription}
+            This item contains hazardous materials: {classification.hazardousMaterials.join(', ')}. Please handle with care and follow disposal instructions.
           </AlertDescription>
         </Alert>
       )}

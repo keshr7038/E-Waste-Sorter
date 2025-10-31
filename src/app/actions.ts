@@ -1,7 +1,6 @@
 'use server';
 
 import { classifyEwasteItem, ClassifyEwasteItemOutput } from '@/ai/flows/classify-ewaste-item';
-import { detectHazardousMaterials, DetectHazardousMaterialsOutput } from '@/ai/flows/detect-hazardous-materials';
 import { chat, ChatOutput } from '@/ai/flows/chat';
 import { z } from 'zod';
 
@@ -11,7 +10,6 @@ const classifyActionSchema = z.object({
 
 export type ClassifyActionResult = {
   classification: ClassifyEwasteItemOutput;
-  hazards: DetectHazardousMaterialsOutput;
 } | { error: string };
 
 export async function classifyAndDetectHazards(formData: FormData): Promise<ClassifyActionResult> {
@@ -23,14 +21,10 @@ export async function classifyAndDetectHazards(formData: FormData): Promise<Clas
   }
 
   try {
-    const [classificationResult, hazardsResult] = await Promise.all([
-      classifyEwasteItem({ photoDataUri }),
-      detectHazardousMaterials({ photoDataUri }),
-    ]);
+    const classificationResult = await classifyEwasteItem({ photoDataUri });
 
     return {
       classification: classificationResult,
-      hazards: hazardsResult,
     };
   } catch (e) {
     console.error(e);

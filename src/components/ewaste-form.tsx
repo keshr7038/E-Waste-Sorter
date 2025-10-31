@@ -6,7 +6,7 @@ import { Camera, Loader2, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { classifyAndDetectHazards, type ActionResult } from '@/app/actions';
+import { classifyAndDetectHazards, type ClassifyActionResult } from '@/app/actions';
 import { ResultDisplay } from './result-display';
 import { Skeleton } from './ui/skeleton';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -23,7 +23,7 @@ function fileToDataUri(file: File): Promise<string> {
 export function EwasteForm() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [result, setResult] = useState<ActionResult | null>(null);
+  const [result, setResult] = useState<ClassifyActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -140,7 +140,7 @@ export function EwasteForm() {
 
           {result && 'classification' in result && (
             <div className="space-y-4">
-              <ResultDisplay classification={result.classification} hazards={result.hazards} />
+              <ResultDisplay classification={result.classification} />
               <Button type="button" variant="outline" className="w-full" onClick={resetForm}>
                 Scan Another Item
               </Button>
