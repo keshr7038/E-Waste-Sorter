@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const MaterialInfoSchema = z.object({
   name: z.string().describe('The name of the material (e.g., Lead, Mercury, Plastic).'),
-  effects: z.string().describe('A brief description of how this material impacts humans and nature if not disposed of correctly.'),
+  effects: z.string().describe('A 2-3 word description of how this material impacts humans and nature if not disposed of correctly.'),
 });
 
 const ClassifyEwasteItemInputSchema = z.object({
@@ -58,7 +58,7 @@ const classifyEwasteItemPrompt = ai.definePrompt({
     - Set 'isEwaste' to true.
     - Identify the 'itemType' (e.g., mobile phone, battery, PCB, cables, home appliance).
     - Determine if it is 'recyclable' (true/false).
-    - For each key material found in the item (e.g., Plastic, Glass, Aluminum, Copper, Gold, Lithium, Lead, Mercury), create an object with its 'name' and its 'effects' on human health and nature.
+    - For each key material found in the item (e.g., Plastic, Glass, Aluminum, Copper, Gold, Lithium, Lead, Mercury), create an object with its 'name' and its 'effects' on human health and nature in 2-3 words.
     - Provide clear and concise 'disposalInstructions', including any safety precautions.
     - Provide a brief 'environmentalImpact' description explaining how this item can harm nature if not disposed of correctly (e.g., leaking heavy metals into soil and water).
 
