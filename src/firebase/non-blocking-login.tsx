@@ -42,9 +42,9 @@ export function initiateGoogleSignIn(authInstance: Auth): void {
   const provider = new GoogleAuthProvider();
   // CRITICAL: Call signInWithPopup directly. Do NOT use 'await signInWithPopup(...)'.
   signInWithPopup(authInstance, provider).catch((error) => {
-    // This error occurs when the user closes the popup.
-    // We can safely ignore it.
-    if (error.code !== 'auth/cancelled-popup-request') {
+    // These errors occur when the user closes the popup.
+    // We can safely ignore them.
+    if (error.code !== 'auth/cancelled-popup-request' && error.code !== 'auth/popup-closed-by-user') {
       console.error('Google Sign-In Error:', error);
     }
   });
@@ -55,9 +55,9 @@ export function initiateAppleSignIn(authInstance: Auth): void {
   const provider = new OAuthProvider('apple.com');
   // CRITICAL: Call signInWithPopup directly. Do NOT use 'await signInWithPopup(...)'.
   signInWithPopup(authInstance, provider).catch((error) => {
-    // This error occurs when the user closes the popup.
-    // We can safely ignore it.
-    if (error.code !== 'auth/cancelled-popup-request') {
+    // These errors occur when the user closes the popup.
+    // We can safely ignore them.
+    if (error.code !== 'auth/cancelled-popup-request' && error.code !== 'auth/popup-closed-by-user') {
       console.error('Apple Sign-In Error:', error);
     }
   });
