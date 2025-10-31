@@ -100,10 +100,12 @@ export function ResultDisplay({ classification, hazards }: ResultDisplayProps) {
           </div>
            {classification.materials && classification.materials.length > 0 && (
              <div>
-                <h3 className="font-semibold mb-2 flex items-center gap-2"><FlaskConical className="h-4 w-4 text-primary" />Key Materials</h3>
-                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                <h3 className="font-semibold mb-2 flex items-center gap-2"><FlaskConical className="h-4 w-4 text-primary" />Key Materials & Effects</h3>
+                <ul className="list-disc list-inside text-sm text-muted-foreground space-y-2">
                   {classification.materials.map((material, index) => (
-                    <li key={index}>{material}</li>
+                    <li key={index}>
+                      <span className="font-semibold">{material.name}:</span> {material.effects}
+                    </li>
                   ))}
                 </ul>
             </div>
