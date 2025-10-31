@@ -1,11 +1,27 @@
 'use client';
 
-import { APIProvider, Map, AdvancedMarker } from '@vis.gl/react-google-maps';
-import { collectionPoints } from '@/lib/data';
-import { MapPin } from 'lucide-react';
+import { APIProvider, Map, AdvancedMarker, Pin } from '@vis.gl/react-google-maps';
+import { collectionPoints as defaultCollectionPoints } from '@/lib/data';
+import { MapPin, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-export function MapView() {
+export type Position = { lat: number; lng: number };
+
+type MapViewProps = {
+  userLocation?: Position | null;
+  collectionPoints?: (typeof defaultCollectionPoints[0])[];
+};
+
+export function MapView({ userLocation, collectionPoints = defaultCollectionPoints }: MapViewProps) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const [center, setCenter] = useState<Position>({ lat: 34.052235, lng: -118.243683 }); // Default to Downtown LA
+
+  useEffect(() => {
+    if (userLocation) {
+      setCenter(userLocation);
+    }
+  }, [userLocation]);
+
 
   if (!apiKey) {
     return (
@@ -20,23 +36,39 @@ export function MapView() {
     );
   }
 
-  const defaultPosition = { lat: 34.052235, lng: -118.243683 }; // Downtown LA
-
   return (
     <APIProvider apiKey={apiKey}>
       <Map
-        defaultCenter={defaultPosition}
-        defaultZoom={12}
+        center={center}
+        zoom={userLocation ? 14 : 12}
         mapId="e-waste-map"
         gestureHandling={'greedy'}
         disableDefaultUI={true}
         className="w-full h-full"
+        key={JSON.stringify(center)}
       >
         {collectionPoints.map((point) => (
           <AdvancedMarker key={point.id} position={point}>
-            <MapPin className="h-6 w-6 text-primary" />
+             <Pin
+              background={'hsl(var(--primary))'}
+              borderColor={'hsl(var(--primary))'}
+              glyphColor={'hsl(var(--primary-foreground))'}
+            >
+              <MapPin/>
+            </Pin>
           </AdvancedMarker>
         ))}
+        {userLocation && (
+           <AdvancedMarker position={userLocation}>
+             <Pin
+                background={'hsl(var(--accent))'}
+                borderColor={'hsl(var(--accent))'}
+                glyphColor={'hsl(var(--accent-foreground))'}
+              >
+                <User />
+              </Pin>
+          </AdvancedMarker>
+        )}
       </Map>
     </APIProvider>
   );
