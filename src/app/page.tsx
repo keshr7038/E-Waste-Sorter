@@ -87,7 +87,7 @@ export default function Home() {
         ...point,
         distance: getDistance(userLocation, { lat: point.lat, lng: point.lng }),
       }))
-      .sort((a, b) => a.distance - b.distance);
+      .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
   }, [userLocation]);
 
 
